@@ -1,4 +1,5 @@
 import psycopg2
+import re
 
 DB_NAME = "tarea1"
 DB_USER = "postgres"
@@ -14,7 +15,7 @@ def conectar():
         host=DB_HOST,
         port=DB_PORT
     )
-
+# Funcion para crear la tabla si no existe en la base de datos
 def crear_tabla():
     conn = conectar()
     cur = conn.cursor()
@@ -36,6 +37,7 @@ def crear_tabla():
     cur.close()
     conn.close()
 
+#Funcion agregar
 def agregar():
     conn = conectar()
     cur = conn.cursor()
@@ -75,6 +77,15 @@ def agregar():
         conn.close()
         return
 
+    # Validación correo con regex
+    patron_email = r'^[\w\.-]+@[\w\.-]+\.\w+$'
+
+    if email != "" and not re.match(patron_email, email):
+        print("Correo inválido. Ejemplo: ejemplo@gmail.com")
+        cur.close()
+        conn.close()
+        return
+
     cur.execute("""
         INSERT INTO alumno
         (carnet, nombre, apellido, carrera, email, telefono)
@@ -94,6 +105,7 @@ def agregar():
     cur.close()
     conn.close()
 
+#Funcion para mostrar los alomnos que posee el sistema
 def listar():
     conn = conectar()
     cur = conn.cursor()
@@ -107,25 +119,28 @@ def listar():
     cur.close()
     conn.close()
 
+#Funcion para modificar alumnos 
 def modificar():
     conn = conectar()
     cur = conn.cursor()
 
     carnet = input("Ingrese el carnet del alumno a modificar: ")
 
-    # Verificar si existe
+    
     cur.execute(
         "SELECT * FROM alumno WHERE carnet=%s",
         (carnet,)
     )
     alumno = cur.fetchone()
 
+#validacion de carnet 
     if alumno is None:
         print("No existe ningún alumno con ese carnet.")
         cur.close()
         conn.close()
         return
 
+#Menu para modificar
     while True:
         print("\n--- MODIFICAR ALUMNO ---")
         print("1. Carnet")
@@ -202,6 +217,8 @@ def modificar():
 
     cur.close()
     conn.close()
+
+    #Funcion para eliminar Alumnos
 def eliminar():
     conn = conectar()
     cur = conn.cursor()
@@ -219,6 +236,8 @@ def eliminar():
     cur.close()
     conn.close()
 
+
+# Menu principar de seleccion 
 def menu():
     crear_tabla()
 
